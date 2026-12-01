@@ -15,7 +15,7 @@
 
 /*
  * Favorites.java
- * Copyright (C) 2009-2024 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2009-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.gui.goe;
@@ -318,6 +318,9 @@ public class Favorites
   /** the filename of the props file. */
   public final static String FILENAME = "GenericObjectEditorFavorites.props";
 
+  /** the resource to pre-load. */
+  public final static String RESOURCE = "adams/gui/goe/" + FILENAME;
+
   /** the separator between classname and favorite name. */
   public final static String SEPARATOR = "-";
 
@@ -427,12 +430,25 @@ public class Favorites
   }
 
   /**
-   * Loads the favorites.
+   * Loads the favorites. Also loads any pre-configured favorites from {@link #RESOURCE}.
+   * 
+   * @see	#RESOURCE
+   * @see	Properties#read(String) 
    */
   protected synchronized void load() {
     File	file;
+    Properties	resources;
 
-    m_Properties = new Properties();
+    // any resources defined?
+    try {
+      resources = Properties.read(RESOURCE);
+    }
+    catch (Exception e) {
+      resources = new Properties();
+    }
+
+    // load from home directory
+    m_Properties = new Properties(resources);
     file         = new File(Environment.getInstance().getHome() + File.separator + FILENAME);
     if (file.exists())
       m_Properties.load(file.getAbsolutePath());
