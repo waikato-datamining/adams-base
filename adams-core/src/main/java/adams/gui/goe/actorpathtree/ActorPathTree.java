@@ -15,7 +15,7 @@
 
 /*
  * ActorPathTree.java
- * Copyright (C) 2012-2015 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2012-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.gui.goe.actorpathtree;
@@ -282,10 +282,23 @@ public class ActorPathTree<T extends ActorPathNode>
    * @return		the node, null if not found
    */
   public ActorPathNode findNodeByName(String name) {
+    return findNodeByName(name, true);
+  }
+
+  /**
+   * Selects the node (optional requirement: containing a classname) identified by the label
+   * of the node.
+   *
+   * @param name		the label of the node
+   * @param requiresClassname 	whether the node needs to have a classname
+   * @return			the node, null if not found
+   */
+  public ActorPathNode findNodeByName(String name, boolean requiresClassname) {
     ActorPathNode	result;
     BaseTreeNode	node;
     Enumeration		enm;
     ActorPathNode	child;
+    boolean		match;
 
     result = null;
 
@@ -297,7 +310,10 @@ public class ActorPathTree<T extends ActorPathNode>
 	  node = (BaseTreeNode) enm.nextElement();
 	  if (node instanceof ActorPathNode) {
 	    child = (ActorPathNode) node;
-	    if (child.hasClassname() && child.isLabelMatch(name)) {
+	    match = child.isLabelMatch(name);
+	    if (requiresClassname)
+	      match = match && child.hasClassname();
+	    if (match) {
 	      result = child;
 	      break;
 	    }
@@ -315,13 +331,25 @@ public class ActorPathTree<T extends ActorPathNode>
    * @param name	the label of the node
    */
   public void selectNodeByName(String name) {
+    selectNodeByName(name, true);
+  }
+
+  /**
+   * Selects the node (optional requirement: containing a classname) identified by the label
+   * of the node.
+   *
+   * @param name		the label of the node
+   * @param requiresClassname 	whether the node needs to have a classname
+   */
+  public void selectNodeByName(String name, boolean requiresClassname) {
     ActorPathNode	node;
     TreePath		path;
 
-    node = findNodeByName(name);
+    node = findNodeByName(name, requiresClassname);
     if (node != null) {
       path = new TreePath(node.getPath());
       setSelectionPath(path);
+      scrollPathToVisible(path);
     }
   }
 }
