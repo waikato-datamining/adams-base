@@ -44,6 +44,7 @@ import adams.flow.control.Flow;
 import adams.flow.core.Actor;
 import adams.flow.core.ActorUtils;
 import adams.flow.processor.ManageInteractiveActors;
+import adams.flow.processor.RemoveBreakpoints;
 import adams.gui.application.AbstractInitialization;
 import adams.gui.core.GUIHelper;
 import adams.gui.event.RemoteScriptingEngineUpdateEvent;
@@ -84,6 +85,11 @@ import java.util.logging.Level;
  * <pre>-register &lt;boolean&gt; (property: register)
  * &nbsp;&nbsp;&nbsp;If set to true, the flow gets register with the 'running flows registry',
  * &nbsp;&nbsp;&nbsp; making it visible to remote commands.
+ * &nbsp;&nbsp;&nbsp;default: false
+ * </pre>
+ *
+ * <pre>-remove-breakpoints &lt;boolean&gt; (property: removeBreakpoints)
+ * &nbsp;&nbsp;&nbsp;If set to true, any breakpoints present will get removed.
  * &nbsp;&nbsp;&nbsp;default: false
  * </pre>
  *
@@ -158,6 +164,9 @@ public class FlowRunner
   /** whether to register the flow. */
   protected boolean m_Register;
 
+  /** whether to remove breakpoints rather than leaving them. */
+  protected boolean m_RemoveBreakpoints;
+
   /** whether to suppress flow execution, simply load/setUp/wrapUp instead. */
   protected boolean m_NoExecute;
 
@@ -221,6 +230,10 @@ public class FlowRunner
 
     m_OptionManager.add(
       "register", "register",
+      false);
+
+    m_OptionManager.add(
+      "remove-breakpoints", "removeBreakpoints",
       false);
 
     m_OptionManager.add(
@@ -354,6 +367,35 @@ public class FlowRunner
    */
   public String registerTipText() {
     return "If set to true, the flow gets register with the 'running flows registry', making it visible to remote commands.";
+  }
+
+  /**
+   * Sets whether to remove breakpoints from the flow.
+   *
+   * @param value	true if to remove
+   */
+  public void setRemoveBreakpoints(boolean value) {
+    m_RemoveBreakpoints = value;
+    reset();
+  }
+
+  /**
+   * Returns whether to remove breakpoints from the flow.
+   *
+   * @return		true if to remove
+   */
+  public boolean getRemoveBreakpoints() {
+    return m_RemoveBreakpoints;
+  }
+
+  /**
+   * Returns the tip text for this property.
+   *
+   * @return 		tip text for this property suitable for
+   * 			displaying in the GUI or for listing the options.
+   */
+  public String removeBreakpointsTipText() {
+    return "If set to true, any breakpoints present will get removed.";
   }
 
   /**
@@ -701,6 +743,7 @@ public class FlowRunner
     LocalDirectoryLister 	lister;
     String[]			flows;
     ManageInteractiveActors	procInteractive;
+    RemoveBreakpoints		procRemoveBreakpoints;
     RemoteScriptingEngine 	engine;
 
     result              = null;
@@ -785,6 +828,19 @@ public class FlowRunner
 	m_Actor = procInteractive.getModifiedActor();
 	if (isLoggingEnabled())
 	  getLogger().info("Disabled interactive actors");
+      }
+    }
+
+    // remove breakpoints?
+    if (m_RemoveBreakpoints) {
+      procRemoveBreakpoints = new RemoveBreakpoints();
+      procRemoveBreakpoints.setNoCopy(false);
+      procRemoveBreakpoints.process(m_Actor);
+      if (procRemoveBreakpoints.isModified()) {
+	m_Actor.destroy();
+	m_Actor = procRemoveBreakpoints.getModifiedActor();
+	if (isLoggingEnabled())
+	  getLogger().info("Removed breakpoints");
       }
     }
 
