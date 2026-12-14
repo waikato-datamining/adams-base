@@ -340,6 +340,21 @@ The following conversions are available:
 \end{tight_itemize}
 
 
+\chapter{Troubleshooting}
+
+When encountering issues with SSL certificates, etc., it helps adding the following
+parameter to the Java call for debugging output\footnote{Taken from: \url{https://www.javathinking.com/blog/solving-certificate-store-errors-in-jvm/}{}}:
+\begin{verbatim}
+-Djavax.net.debug=all
+\end{verbatim}
+More targeted output can be achieved with these options:
+\begin{verbatim}
+-Djavax.net.debug=ssl:handshake    # Handshake details only
+-Djavax.net.debug=trustmanager     # Trust decisions only
+-Djavax.net.debug=ssl:verbose      # Verbose SSL output
+\end{verbatim}
+
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \input{bibliography}
 
