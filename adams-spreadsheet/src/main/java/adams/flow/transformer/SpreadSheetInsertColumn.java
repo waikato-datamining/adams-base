@@ -15,7 +15,7 @@
 
 /*
  * SpreadSheetInsertColumn.java
- * Copyright (C) 2012-2019 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2012-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.flow.transformer;
@@ -490,7 +490,7 @@ public class SpreadSheetInsertColumn
       sheetNew = sheetOld;
     else
       sheetNew = sheetOld.getClone();
-    sheetNew.insertColumn(pos, m_Header, value);
+    sheetNew.insertColumn(pos, m_Header, value, m_ForceString);
     
     m_OutputToken = new Token(sheetNew);
     
