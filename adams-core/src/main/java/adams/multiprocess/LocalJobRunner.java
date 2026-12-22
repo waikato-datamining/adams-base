@@ -15,7 +15,7 @@
 
 /*
  * JobRunner.java
- * Copyright (C) 2008-2025 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2008-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.multiprocess;
@@ -34,6 +34,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -82,6 +83,9 @@ public class LocalJobRunner<T extends Job>
   /** all the jobs. */
   protected List<T> m_Jobs;
 
+  /** all the corresponding future objects. */
+  protected List<Future<String>> m_Futures;
+
   /** stores Jobs. add to job queue when dependencies complete. */
   protected List<T> m_Queue;
 
@@ -97,6 +101,7 @@ public class LocalJobRunner<T extends Job>
 
     m_MetaData             = new HashMap<>();
     m_Jobs                 = new ArrayList<>();
+    m_Futures              = new ArrayList<>();
     m_Queue                = new ArrayList<>();
     m_JobCompleteListeners = new HashSet<>();
     m_WaitTime             = 100;
@@ -239,6 +244,7 @@ public class LocalJobRunner<T extends Job>
    */
   public void clear() {
     m_Jobs.clear();
+    m_Futures.clear();
     synchronized(m_Queue) {
       m_Queue.clear();
     }
@@ -329,7 +335,7 @@ public class LocalJobRunner<T extends Job>
 	    }
 	  };
 	  try {
-	    m_Executor.submit(job);  // FIXME necessary to enclose in synchronized block?
+	    m_Futures.add(m_Executor.submit(job));  // FIXME necessary to enclose in synchronized block?
 	  }
 	  catch (Exception e) {
 	    // ignored
@@ -413,7 +419,8 @@ public class LocalJobRunner<T extends Job>
    * @return		null if successful, otherwise error message
    */
   protected String doTerminate(boolean wait) {
-    List<T> 	jobs;
+    List<T> 			jobs;
+    List<Future<String>>	futures;
 
     if (m_Executor == null)
       return null;
@@ -423,6 +430,10 @@ public class LocalJobRunner<T extends Job>
       Collections.reverse(jobs);
       for (Job j: jobs)
 	j.stopExecution();
+      futures = new ArrayList<>(m_Futures);
+      Collections.reverse(futures);
+      for (Future<String> f: futures)
+	f.cancel(true);
       if (m_Executor.isPaused())
 	m_Executor.resumeExecution();
       m_Executor.shutdownNow();
@@ -502,5 +513,6 @@ public class LocalJobRunner<T extends Job>
   public void cleanUp() {
     super.cleanUp();
     m_Jobs.clear();
+    m_Futures.clear();
   }
 }
