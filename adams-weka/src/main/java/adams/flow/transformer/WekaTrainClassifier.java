@@ -15,7 +15,7 @@
 
 /*
  * WekaTrainClassifier.java
- * Copyright (C) 2012-2025 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2012-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.flow.transformer;
@@ -241,6 +241,9 @@ public class WekaTrainClassifier
   /** the JobRunnerInstance to use. */
   protected transient JobRunnerInstance m_JobRunnerInstance;
 
+  /** the current classifier being trained. */
+  protected transient weka.classifiers.Classifier m_Current;
+
   /**
    * Returns a string describing the object.
    *
@@ -432,6 +435,7 @@ public class WekaTrainClassifier
     super.reset();
 
     m_IncrementalClassifier = null;
+    m_Current               = null;
   }
 
   /**
@@ -506,15 +510,15 @@ public class WekaTrainClassifier
     String			result;
     Instances			data;
     Instance			inst;
-    weka.classifiers.Classifier	cls;
     BatchTrainJob		job;
+    weka.classifiers.Classifier cls;
 
     result = null;
 
     try {
       cls = null;
       if ((m_InputToken != null) && (m_InputToken.getPayload() instanceof Instances)) {
-	cls  = getClassifierInstance();
+	cls = getClassifierInstance();
 	data = (Instances) m_InputToken.getPayload();
 	if (m_JobRunnerInstance != null) {
 	  job    = new BatchTrainJob(cls, data);
@@ -563,6 +567,16 @@ public class WekaTrainClassifier
   }
 
   /**
+   * Stops the execution. No message set.
+   */
+  @Override
+  public void stopExecution() {
+    super.stopExecution();
+    if (m_JobRunnerInstance != null)
+      m_JobRunnerInstance.stopExecution();
+  }
+
+  /**
    * Cleans up after the execution has finished.
    */
   @Override
@@ -571,5 +585,6 @@ public class WekaTrainClassifier
 
     m_IncrementalClassifier = null;
     m_JobRunnerInstance     = null;
+    m_Current               = null;
   }
 }

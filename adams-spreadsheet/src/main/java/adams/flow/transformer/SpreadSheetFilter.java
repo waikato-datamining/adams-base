@@ -15,7 +15,7 @@
 
 /*
  * SpreadSheetFilter.java
- * Copyright (C) 2017-2024 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2017-2026 University of Waikato, Hamilton, New Zealand
  */
 package adams.flow.transformer;
 
@@ -425,5 +425,15 @@ public class SpreadSheetFilter
       m_OutputToken = new Token(sheet);
 
     return result;
+  }
+
+  /**
+   * Stops the execution. No message set.
+   */
+  @Override
+  public void stopExecution() {
+    super.stopExecution();
+    if (m_JobRunnerInstance != null)
+      m_JobRunnerInstance.stopExecution();
   }
 }
