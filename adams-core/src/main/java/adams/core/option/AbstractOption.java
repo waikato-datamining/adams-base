@@ -15,7 +15,7 @@
 
 /*
  * AbstractOption.java
- * Copyright (C) 2010-2025 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2010-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.core.option;
@@ -39,9 +39,6 @@ public abstract class AbstractOption
 
   /** for serialization. */
   private static final long serialVersionUID = 8825127756251485512L;
-
-  /** the tooltip suffix for properties. */
-  public final static String TOOLTIP_SUFFIX = "TipText";
 
   /** the owning object. */
   protected OptionManager m_Owner;
@@ -276,19 +273,7 @@ public abstract class AbstractOption
    * @return		the method for returning the tooltip, can be null
    */
   public synchronized Method getToolTipMethod() {
-    Method	result;
-
-    try {
-      result = getOptionHandler().getClass().getMethod(getProperty() + TOOLTIP_SUFFIX);
-    }
-    catch (Exception e) {
-      // ignored, means that there's no tooltip available
-      result = null;
-      if (!m_Owner.isQuiet())
-	System.err.println("Missing tooltip: " + getOptionHandler().getClass().getName() + "." + getProperty() + TOOLTIP_SUFFIX);
-    }
-
-    return result;
+    return OptionUtils.getToolTipMethod(getOptionHandler(), getProperty());
   }
 
   /**
@@ -297,19 +282,7 @@ public abstract class AbstractOption
    * @return		the method, null if no property descriptor available
    */
   protected Method getReadMethod() {
-    Method	result;
-
-    if (getDescriptor() != null)
-      result = getDescriptor().getReadMethod();
-    else
-      result = null;
-
-    if (result == null) {
-      if (!m_Owner.isQuiet())
-	System.err.println("No read method for '" + getProperty() + "'??");
-    }
-
-    return result;
+    return OptionUtils.getReadMethod(getOptionHandler(), getProperty());
   }
 
   /**
@@ -318,19 +291,7 @@ public abstract class AbstractOption
    * @return		the method, null if no property descriptor available
    */
   protected Method getWriteMethod() {
-    Method	result;
-
-    if (getDescriptor() != null)
-      result = getDescriptor().getWriteMethod();
-    else
-      result = null;
-
-    if (result == null) {
-      if (!m_Owner.isQuiet())
-	System.err.println("No write method for '" + getProperty() + "'??");
-    }
-
-    return result;
+    return OptionUtils.getWriteMethod(getOptionHandler(), getProperty());
   }
 
   /**

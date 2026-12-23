@@ -15,7 +15,7 @@
 
 /*
  * OptionUtils.java
- * Copyright (C) 2010-2025 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2010-2026 University of Waikato, Hamilton, New Zealand
  */
 package adams.core.option;
 
@@ -63,6 +63,9 @@ public class OptionUtils {
   /** the prefix for a regular option, instead of a hook. */
   public final static String OPTION_PREFIX = "option.";
 
+  /** the tooltip suffix for properties. */
+  public final static String TOOLTIP_SUFFIX = "TipText";
+
   /** the logger to use. */
   protected static Logger LOGGER = LoggingHelper.getLogger(OptionUtils.class);
 
@@ -70,6 +73,24 @@ public class OptionUtils {
   protected static Map<String,PropertyDescriptor> m_PropertyDescriptorCache;
   static {
     m_PropertyDescriptorCache = new HashMap<>();
+  }
+
+  /** for caching the read methods. */
+  protected static Map<String,Method> m_ReadMethodCache;
+  static {
+    m_ReadMethodCache = new HashMap<>();
+  }
+
+  /** for caching the write methods. */
+  protected static Map<String,Method> m_WriteMethodCache;
+  static {
+    m_WriteMethodCache = new HashMap<>();
+  }
+
+  /** for caching the tooltip methods. */
+  protected static Map<String,Method> m_ToolTipMethodCache;
+  static {
+    m_ToolTipMethodCache = new HashMap<>();
   }
 
   /** the hooks for "valueOf". A hook takes a class and a string as parameter. */
@@ -1274,6 +1295,17 @@ public class OptionUtils {
   }
 
   /**
+   * Generates a key for the cache.
+   *
+   * @param cls		the class
+   * @param property	the property
+   * @return		the generated key
+   */
+  protected static String cacheKey(Class cls, String property) {
+    return cls.getName() + "-" + property;
+  }
+
+  /**
    * Checks whether the property descriptors are already available.
    *
    * @param cls		the class to look for
@@ -1281,7 +1313,7 @@ public class OptionUtils {
    * @return		true if already cached
    */
   protected static synchronized boolean hasPropertyDescriptor(Class cls, String property) {
-    return m_PropertyDescriptorCache.containsKey(cls.getName() + "-" + property);
+    return m_PropertyDescriptorCache.containsKey(cacheKey(cls, property));
   }
 
   /**
@@ -1292,7 +1324,7 @@ public class OptionUtils {
    * @return		the descriptor, null if not found
    */
   protected static synchronized PropertyDescriptor getPropertyDescriptor(Class cls, String property) {
-    return m_PropertyDescriptorCache.get(cls.getName() + "-" + property);
+    return m_PropertyDescriptorCache.get(cacheKey(cls, property));
   }
 
   /**
@@ -1303,7 +1335,7 @@ public class OptionUtils {
    * @param descriptor	the descriptor to add
    */
   protected static synchronized void addPropertyDescriptor(Class cls, String property, PropertyDescriptor descriptor) {
-    m_PropertyDescriptorCache.put(cls.getName() + "-" + property, descriptor);
+    m_PropertyDescriptorCache.put(cacheKey(cls, property), descriptor);
   }
 
   /**
@@ -1371,6 +1403,101 @@ public class OptionUtils {
 	}
       }
     }
+
+    return result;
+  }
+
+  /**
+   * Returns the read method for the property.
+   *
+   * @param owner	the owner to get the descriptor for
+   * @param property	the name of the Java Beans property
+   * @return		the method, null if not available
+   */
+  public static Method getReadMethod(OptionHandler owner, String property) {
+    Method		result;
+    String		key;
+    PropertyDescriptor	descriptor;
+
+    key = cacheKey(owner.getClass(), property);
+
+    if (m_ReadMethodCache.containsKey(key))
+      return m_ReadMethodCache.get(key);
+
+    result     = null;
+    descriptor = getPropertyDescriptor(owner.getClass(), property);
+    if (descriptor != null)
+      result = descriptor.getReadMethod();
+
+    if (result == null) {
+      if (!owner.getOptionManager().isQuiet())
+	System.err.println("No read method for '" + Utils.classToString(owner) + "/" + property + "'??");
+    }
+
+    m_ReadMethodCache.put(key, result);
+
+    return result;
+  }
+
+  /**
+   * Returns the write method for the property.
+   *
+   * @param owner	the owner to get the descriptor for
+   * @param property	the name of the Java Beans property
+   * @return		the method, null if not available
+   */
+  public static Method getWriteMethod(OptionHandler owner, String property) {
+    Method		result;
+    String		key;
+    PropertyDescriptor	descriptor;
+
+    key = cacheKey(owner.getClass(), property);
+
+    if (m_WriteMethodCache.containsKey(key))
+      return m_WriteMethodCache.get(key);
+
+    result     = null;
+    descriptor = getPropertyDescriptor(owner.getClass(), property);
+    if (descriptor != null)
+      result = descriptor.getWriteMethod();
+
+    if (result == null) {
+      if (!owner.getOptionManager().isQuiet())
+	System.err.println("No write method for '" + Utils.classToString(owner) + "/" + property + "'??");
+    }
+
+    m_WriteMethodCache.put(key, result);
+
+    return result;
+  }
+
+  /**
+   * Returns the tooltip method for the property.
+   *
+   * @param owner	the owner to get the descriptor for
+   * @param property	the name of the Java Beans property
+   * @return		the method, null if not available
+   */
+  public static Method getToolTipMethod(OptionHandler owner, String property) {
+    Method		result;
+    String		key;
+
+    key = cacheKey(owner.getClass(), property);
+
+    if (m_ToolTipMethodCache.containsKey(key))
+      return m_ToolTipMethodCache.get(key);
+
+    try {
+      result = owner.getClass().getMethod(property + TOOLTIP_SUFFIX);
+    }
+    catch (Exception e) {
+      // ignored, means that there's no tooltip available
+      result = null;
+      if (!owner.getOptionManager().isQuiet())
+	System.err.println("Missing tooltip: " + owner.getClass().getName() + "." + property + TOOLTIP_SUFFIX);
+    }
+
+    m_ToolTipMethodCache.put(key, result);
 
     return result;
   }
