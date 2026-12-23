@@ -15,7 +15,7 @@
 
 /*
  * PropertyPath.java
- * Copyright (C) 2006-2018 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2006-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.core.discovery;
@@ -93,13 +93,13 @@ public class PropertyPath {
     public PathElement(String property) {
       super();
 
-      if (property.indexOf("[") > -1) {
+      if (property.contains("[")) {
 	m_Name  = property.replaceAll("\\[.*$", "");
 	m_Index = Integer.parseInt(
     		     property.replaceAll(".*\\[", "").replaceAll("\\].*", ""));
 	m_Type  = PathElementType.ARRAY;
       }
-      else if (property.indexOf("(") > -1) {
+      else if (property.contains("(")) {
 	m_Name  = property.replaceAll("\\(.*$", "");
 	if (!m_Name.equals("get"))
 	  throw new IllegalArgumentException("The path element used for lists must be 'get', provided: '" + m_Name + "'");
@@ -115,12 +115,25 @@ public class PropertyPath {
     }
 
     /**
+     * Constructor for cloning.
+     *
+     * @param name	the name
+     * @param index	the index
+     * @param type	the type
+     */
+    protected PathElement(String name, int index, PathElementType type) {
+      m_Name  = name;
+      m_Index = index;
+      m_Type  = type;
+    }
+
+    /**
      * returns a clone of the current object.
      *
      * @return		the clone of the current state
      */
     public PathElement getClone() {
-      return new PathElement(this.toString());
+      return new PathElement(m_Name, m_Index, m_Type);
     }
 
     /**
