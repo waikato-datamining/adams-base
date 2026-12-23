@@ -15,7 +15,7 @@
 
 /*
  * IntrospectionHelper.java
- * Copyright (C) 2015-2025 University of Waikato, Hamilton, NZ
+ * Copyright (C) 2015-2026 University of Waikato, Hamilton, NZ
  */
 
 package adams.core.discovery;
@@ -56,6 +56,9 @@ public class IntrospectionHelper {
     /** the method descriptors. */
     public MethodDescriptor[] methods;
   }
+
+  /** for caching the containers. */
+  protected static Map<Class,IntrospectionContainer> m_Cache = new HashMap<>();
 
   /** the cache for "has property" checks. */
   protected static Map<String,Boolean> PROPERTY_CHECK_CACHE = new HashMap<>();
@@ -103,6 +106,12 @@ public class IntrospectionHelper {
     int 			i;
     AbstractArgumentOption 	opt;
 
+    if (obj == null)
+      return null;
+
+    if (m_Cache.containsKey(obj.getClass()))
+      return m_Cache.get(obj.getClass());
+
     // in case of OptionHandlers we only display the properties that are
     // accessible via commandline options!
     if (obj instanceof OptionHandler) {
@@ -132,12 +141,14 @@ public class IntrospectionHelper {
       result.options    = options.toArray(new AbstractOption[0]);
       result.properties = properties;
       result.methods    = bi.getMethodDescriptors();
-
-      return result;
     }
     else {
-      return introspect(obj.getClass(), userMode);
+      result = introspect(obj.getClass(), userMode);
     }
+
+    m_Cache.put(obj.getClass(), result);
+
+    return result;
   }
 
   /**
@@ -155,6 +166,9 @@ public class IntrospectionHelper {
     List<PropertyDescriptor> 	propdesc;
     Class 			cl;
     Method			method;
+
+    if (m_Cache.containsKey(cls))
+      return m_Cache.get(cls);
 
     bi         = Introspector.getBeanInfo(cls);
     properties = bi.getPropertyDescriptors();
@@ -187,6 +201,8 @@ public class IntrospectionHelper {
     result            = new IntrospectionContainer();
     result.properties = properties;
     result.methods    = bi.getMethodDescriptors();
+
+    m_Cache.put(cls, result);
 
     return result;
   }
